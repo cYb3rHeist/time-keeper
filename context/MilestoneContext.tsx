@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export interface Milestone {
   id: string;
@@ -16,8 +17,47 @@ interface MilestoneContextType {
 
 const MilestoneContext = createContext<MilestoneContextType | undefined>(undefined);
 
+const STORAGE_KEY = "@milestones";
+
 export function MilestoneProvider({ children }: { children: ReactNode }) {
   const [milestones, setMilestones] = useState<Milestone[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    loadMilestones();
+  }, []);
+
+  useEffect(() => {
+    if (isLoaded) {
+      saveMilestones();
+    }
+  }, [milestones, isLoaded]);
+
+  const loadMilestones = async () => {
+    try {
+      const stored = await AsyncStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        const milestonesWithDates = parsed.map((m: any) => ({
+          ...m,
+          date: new Date(m.date),
+        }));
+        setMilestones(milestonesWithDates);
+      }
+    } catch (error) {
+      console.error("Failed to load milestones:", error);
+    } finally {
+      setIsLoaded(true);
+    }
+  };
+
+  const saveMilestones = async () => {
+    try {
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(milestones));
+    } catch (error) {
+      console.error("Failed to save milestones:", error);
+    }
+  };
 
   const addMilestone = (title: string, date: Date) => {
     const newMilestone: Milestone = {

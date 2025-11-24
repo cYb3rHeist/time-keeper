@@ -28,9 +28,14 @@ export function SimpleDateTimePicker({
 
   const formatDisplay = () => {
     if (mode === "date") {
-      return tempDate.toLocaleDateString();
+      return date.toLocaleDateString();
     }
-    return tempDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  };
+
+  const handleOpenModal = () => {
+    setTempDate(date);
+    setShowModal(true);
   };
 
   const handleSave = () => {
@@ -67,7 +72,7 @@ export function SimpleDateTimePicker({
           {label}
         </ThemedText>
         <Pressable
-          onPress={() => setShowModal(true)}
+          onPress={handleOpenModal}
           style={[
             styles.dateButton,
             {
